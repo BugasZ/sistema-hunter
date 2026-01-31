@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+      <link rel="manifest" href="manifest.json">
+      <meta name="apple-mobile-web-app-capable"               content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icone.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solo Leveling System - Hardcore Mode</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+        body {
+            background-color: #02020a;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            display: flex; justify-content: center;
+            padding: 20px 0; margin: 0;
+        }
+
+        .system-container {
+            width: 90%; max-width: 420px;
+            border: 2px solid #00d1ff;
+            background: rgba(10, 20, 50, 0.95);
+            padding: 20px; border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 209, 255, 0.3);
+        }
+
+        .header { text-align: center; border-bottom: 1px solid #00d1ff; padding-bottom: 15px; }
+        
+        .xp-container {
+            width: 100%; height: 12px; background: rgba(255, 255, 255, 0.1);
+            margin-top: 10px; border-radius: 6px; overflow: hidden;
+        }
+
+        #xp-bar {
+            width: 0%; height: 100%;
+            background: linear-gradient(90deg, #00d1ff, #bd00ff);
+            transition: width 0.4s ease;
+        }
+
+        .section-title {
+            padding: 8px; font-size: 0.8rem; margin: 20px 0 10px 0;
+            border-left: 4px solid; text-transform: uppercase;
+        }
+
+        .training { border-color: #00d1ff; background: rgba(0, 209, 255, 0.1); color: #00d1ff; }
+        .diet { border-color: #00ff88; background: rgba(0, 255, 136, 0.1); color: #00ff88; }
+        .cursed { border-color: #ff4d4d; background: rgba(255, 77, 77, 0.1); color: #ff4d4d; }
+
+        .item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            cursor: pointer; font-size: 0.8rem;
+        }
+
+        .checkbox { width: 18px; height: 18px; border: 2px solid currentColor; }
+        .completed .checkbox { background: currentColor; box-shadow: 0 0 10px currentColor; }
+        .completed span { color: #444; text-decoration: line-through; }
+
+        .penalty-msg {
+            display: none; color: #ff4d4d; text-align: center;
+            font-size: 1rem; margin-top: 20px; font-weight: bold;
+            text-shadow: 0 0 10px #ff4d4d; animation: glitch 0.3s infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(2px, 0); }
+            50% { transform: translate(-2px, 1px); }
+            100% { transform: translate(0, -1px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="system-container">
+    <div class="header">
+        <div style="color: #00d1ff;">STATUS DE PLAYER</div>
+        <div class="xp-container"><div id="xp-bar"></div></div>
+    </div>
+
+    <div class="section-title training">Missão de Treino</div>
+    <div class="item" onclick="toggleItem(this, false)"><span>100 FLEXÕES / ABDOMINAIS</span><div class="checkbox"></div></div>
+    <div class="item" onclick="toggleItem(this, false)"><span>100 AGACHAMENTOS / 10KM CORRIDA</span><div class="checkbox"></div></div>
+
+    <div class="section-title diet">Protocolo Nutricional</div>
+    <div class="item" onclick="toggleItem(this, false)"><span>PROTEÍNA + VEGETAIS (ALMOÇO/JANTA)</span><div class="checkbox"></div></div>
+    <div class="item" onclick="toggleItem(this, false)"><span>LIMITAR SOBREMESA (1X AO DIA)</span><div class="checkbox"></div></div>
+
+    <div class="section-title cursed">ITENS AMALDIÇOADOS (EVITE!)</div>
+    <div class="item" style="color: #ff4d4d;" onclick="toggleItem(this, true)"><span>FRITURAS / SALGADINHOS</span><div class="checkbox"></div></div>
+    <div class="item" style="color: #ff4d4d;" onclick="toggleItem(this, true)"><span>REFRIGERANTES / BEBIDAS AÇUCARADAS</span><div class="checkbox"></div></div>
+    <div class="item" style="color: #ff4d4d;" onclick="toggleItem(this, true)"><span>DOCES FORA DA REGRA</span><div class="checkbox"></div></div>
+
+    <div id="penalty" class="penalty-msg">⚠️ PENALIDADE: PROGRESSO INTERROMPIDO!</div>
+</div>
+
+<audio id="snd-ding" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
+<audio id="snd-fail" src="https://assets.mixkit.co/active_storage/sfx/255/255-preview.mp3"></audio>
+
+<script>
+    function toggleItem(el, isCursed) {
+        el.classList.toggle('completed');
+        const ding = document.getElementById('snd-ding');
+        const fail = document.getElementById('snd-fail');
+        
+        if(isCursed && el.classList.contains('completed')) {
+            fail.play();
+            document.getElementById('penalty').style.display = 'block';
+        } else if (isCursed && !el.classList.contains('completed')) {
+            document.getElementById('penalty').style.display = 'none';
+        } else {
+            ding.play();
+        }
+        updateXP();
+    }
+
+    function updateXP() {
+        const total = document.querySelectorAll('.item:not([style*="ff4d4d"])').length;
+        const completed = document.querySelectorAll('.completed:not([style*="ff4d4d"])').length;
+        const curseds = document.querySelectorAll('.completed[style*="ff4d4d"]').length;
+        
+        let percentage = (completed / total) * 100;
+        if(curseds > 0) percentage -= (20 * curseds); // Penalidade de XP
+        if(percentage < 0) percentage = 0;
+
+        document.getElementById('xp-bar').style.width = percentage + '%';
+    }
+</script>
+
+</body>
+</html>
